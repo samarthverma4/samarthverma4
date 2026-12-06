@@ -1,5 +1,5 @@
 <p align="center">
-<a href="https://samarthverma4.github.io/samarthverma4/"><img src="assets/spidey-tracker.gif" width="100%" alt="Spidey Tracker: a retro pixel-art tracking device showing a street map of Queens, a globe, terrain and 3D views, and its control buttons being tested one by one"></a>
+<a href="https://samarthverma4.github.io/samarthverma4/"><img src="assets/spidey-tracker.gif" width="460" alt="Spidey Tracker: a retro pixel-art tracking device showing a street map of Queens, a globe, terrain and 3D views, and its control buttons being tested one by one"></a>
 </p>
 
 <p align="center">
