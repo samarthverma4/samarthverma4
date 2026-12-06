@@ -143,6 +143,22 @@ dl.kv dd{margin:0;text-align:right;color:var(--cream);font-variant-numeric:tabul
 footer{text-align:center;color:var(--muted);font-size:17px;margin-top:34px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
+.panels.one{width:320px}
+.panels.one #comms{flex:1;display:flex;flex-direction:column}
+.panels.one #paneChat,.panels.one #paneArch:not([hidden]){flex:1;display:flex;flex-direction:column;min-height:0}
+.panels.one .log{flex:1;height:auto;min-height:90px}
+.panels.two{display:grid;width:614px;grid-template-columns:300px 300px;grid-template-rows:auto 1fr auto;gap:14px;align-items:start}
+.panels.two > :nth-child(1){grid-area:1/1}
+.panels.two > :nth-child(2){grid-area:2/1}
+.panels.two #comms{grid-area:1/2/3/3;align-self:stretch;display:flex;flex-direction:column}
+.panels.two #paneChat,.panels.two #paneArch:not([hidden]){flex:1;display:flex;flex-direction:column;min-height:0}
+.panels.two .log{flex:1;height:auto;min-height:90px}
+.panels.two .keys{grid-area:3/1/4/3}
+@media (max-height:960px) and (min-width:1001px){
+  body{padding-top:14px;padding-bottom:12px}
+  .title{margin-bottom:6px}
+  .title h1{font-size:26px}
+}
 @media (max-width:1000px){
   .wrap{grid-template-columns:minmax(0,848px);}
   .panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-top:22px}
@@ -970,14 +986,35 @@ pxBtns.forEach(b => {
 new MutationObserver(ms => new Set(ms.map(m => m.target)).forEach(t => t.classList.contains('pxbtn') && pxRender(t)))
   .observe(devEl, {subtree:true, attributes:true, attributeFilter:['aria-pressed','disabled','data-kind','data-down','data-hover']});
 renderTag($('#stO'),'O'); renderTag($('#stS'),'S'); renderTag($('#stT'),'T'); renderHud();
-// 1 logical unit = whole CSS pixels (2 or 3) when there is room, else the closest device-pixel step
+// 1 logical unit = whole device-pixel steps; the device fits the window's width and height,
+// and the side panels are scaled (or split into two columns) to match the device's height
 function layoutDevice(){
-  const avail = $('#devwrap').clientWidth, dpr = window.devicePixelRatio || 1;
-  let u = avail / 282;
-  u = u >= 2 ? Math.min(3, Math.floor(u)) : Math.max(1, Math.floor(u*dpr)/dpr);
-  devEl.style.setProperty('--u', u + 'px'); devEl.classList.toggle('compact', u < 2);
+  const dpr = window.devicePixelRatio || 1, wrap = $('.wrap'), dw = $('#devwrap'), pan = $('.panels');
+  const snap = u => u >= 2 ? Math.min(3, Math.floor(u*dpr)/dpr) : Math.max(1, Math.floor(u*dpr)/dpr);
+  const setU = u => { devEl.style.setProperty('--u', u + 'px'); devEl.classList.toggle('compact', u < 2); };
+  const vw = document.documentElement.clientWidth;
+  if (vw <= 1000){
+    wrap.style.gridTemplateColumns = ''; wrap.style.maxWidth = ''; pan.classList.remove('one','two');
+    pan.style.zoom = ''; pan.style.marginTop = ''; pan.style.height = ''; setU(snap(dw.clientWidth / 282)); return;
+  }
+  const W = vw - 32, top = dw.getBoundingClientRect().top + scrollY, H = innerHeight - top - parseFloat(getComputedStyle(document.body).paddingBottom) - 2, GAP = 32;
+  const fit = side => snap(Math.min((Math.min(W, 1400) - side - GAP) / 282, H / 299));
+  const measure = mode => { pan.classList.remove('one','two'); pan.classList.add(mode); pan.style.zoom = 1; pan.style.marginTop = '0px'; pan.style.height = ''; return pan.offsetHeight; };
+  // one column first; fall back to two columns when the single column would need shrinking below 80%
+  let mode = 'one', u = fit(320), nat = measure('one'), z = Math.min(1, 287*u / nat);
+  if (z < .8){
+    const u2 = fit(614), nat2 = measure('two'), z2 = Math.min(1, 287*u2 / nat2);
+    if (u2 >= u - .5 || z2 > z) { mode = 'two'; u = u2; nat = nat2; z = z2; } else measure('one');
+  }
+  setU(u);
+  const sideW = (mode === 'two' ? 614 : 320) * z;
+  wrap.style.maxWidth = 'none';
+  wrap.style.gridTemplateColumns = `${282*u}px ${Math.ceil(sideW)}px`;
+  pan.style.zoom = z; pan.style.marginTop = (4*u / z) + 'px'; pan.style.height = (287*u / z) + 'px';
 }
-new ResizeObserver(layoutDevice).observe($('#devwrap'));
+
+addEventListener('resize', layoutDevice);
+document.fonts && document.fonts.ready.then(layoutDevice);
 layoutDevice();
 
 /* ---------- boot ---------- */
