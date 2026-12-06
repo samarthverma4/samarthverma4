@@ -5,9 +5,3 @@
 <p align="center">
 <b><a href="https://samarthverma4.github.io/samarthverma4/">Open the live tracker</a></b>
 </p>
-
-<p align="center">
-<a href="https://samarthontheweb.me">Portfolio</a> &nbsp;&middot;&nbsp;
-<a href="https://linkedin.com/in/sam444">LinkedIn</a> &nbsp;&middot;&nbsp;
-<a href="https://github.com/samarthverma4">GitHub</a>
-</p>
